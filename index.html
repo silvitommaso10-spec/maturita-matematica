@@ -1,0 +1,2797 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maturita' Scientifica - Matematica</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f7;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #5f6b7a;
+      --line: #d8dee8;
+      --brand: #22577a;
+      --brand-dark: #163d59;
+      --accent: #2f80ed;
+      --accent-soft: #e8f2ff;
+      --success: #2f855a;
+      --shadow: 0 18px 40px rgba(23, 32, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      color: white;
+      padding: 24px clamp(18px, 4vw, 44px);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      max-width: 900px;
+      color: #dbeafe;
+      font-size: 0.98rem;
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 8px;
+      padding: 14px clamp(18px, 4vw, 44px) 0;
+      background: var(--bg);
+    }
+
+    .tab-button,
+    button,
+    select {
+      font: inherit;
+    }
+
+    .tab-button,
+    .control-button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .tab-button[aria-selected="true"],
+    .control-button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .tab-button:hover,
+    .control-button:hover {
+      border-color: var(--accent);
+    }
+
+    .control-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    main {
+      padding: 18px clamp(18px, 4vw, 44px) 34px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .theory-layout {
+      display: grid;
+      grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .practice-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    .panel-header h2,
+    .panel-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 0;
+    }
+
+    .panel-header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    .topic-menu {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .topic-button {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .topic-button:hover {
+      background: var(--accent-soft);
+    }
+
+    .topic-button.active {
+      background: var(--accent-soft);
+      border-color: #b9d8ff;
+      color: #154a86;
+      font-weight: 650;
+    }
+
+    .content-text {
+      white-space: pre-wrap;
+      font-size: 1rem;
+    }
+
+    .formula {
+      display: block;
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-left: 4px solid var(--accent);
+      background: #f7fbff;
+      border-radius: 6px;
+      color: #102a43;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.08rem;
+      overflow-x: auto;
+    }
+
+    .section-label {
+      display: block;
+      margin: 22px 0 8px;
+      color: var(--brand-dark);
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      font-size: 0.92rem;
+    }
+
+    .scheme-line {
+      display: block;
+      margin: 7px 0;
+      padding: 8px 10px;
+      background: #fbfcfe;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+
+    .content-text p:first-child {
+      margin-top: 0;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      min-width: 160px;
+      background: white;
+      color: var(--ink);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #edf2f7;
+      color: #39465a;
+      font-size: 0.86rem;
+      border: 1px solid #dbe3ee;
+    }
+
+    .chip.strong {
+      background: #e8f7ef;
+      color: var(--success);
+      border-color: #bde6cf;
+      font-weight: 650;
+    }
+
+    .empty-solution {
+      color: var(--muted);
+      background: #f7fafc;
+      border: 1px dashed #c9d3df;
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .step-block {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step-block:first-child {
+      padding-top: 0;
+    }
+
+    .step-block:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .step-block h4 {
+      margin: 0 0 8px;
+      color: #183b56;
+      font-size: 1rem;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 880px) {
+      .theory-layout,
+      .practice-layout {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <h1>Maturita' Scientifica - Seconda prova di Matematica</h1>
+      <p>Teoria ed esercitazione focalizzate sul programma svolto: integrali, geometria analitica dello spazio, teoremi sulle funzioni e distribuzioni di probabilita'. Archivio con 24 tracce: 16 quesiti e 8 problemi.</p>
+    </header>
+
+    <nav class="top-nav" aria-label="Sezioni principali">
+      <button class="tab-button" id="tab-theory" aria-selected="true" type="button">Teoria</button>
+      <button class="tab-button" id="tab-practice" aria-selected="false" type="button">Esercitazione</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="view-theory" aria-labelledby="tab-theory">
+        <div class="theory-layout">
+          <aside class="panel">
+            <div class="panel-header">
+              <h2>Programma</h2>
+              <p>Sezione 15.6 Matematica</p>
+            </div>
+            <div class="topic-menu" id="topic-menu"></div>
+          </aside>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2 id="theory-title"></h2>
+              <p id="theory-summary"></p>
+            </div>
+            <div class="panel-body">
+              <div class="content-text" id="theory-body"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-practice" aria-labelledby="tab-practice">
+        <div class="controls">
+          <label for="kind-filter">Tipologia</label>
+          <select id="kind-filter">
+            <option value="Qualsiasi">Qualsiasi</option>
+            <option value="Problema">Problema</option>
+            <option value="Quesito">Quesito</option>
+          </select>
+          <button class="control-button primary" id="draw-exercise" type="button">Estrai traccia</button>
+          <button class="control-button" id="show-explanation" type="button">Mostra spiegazione</button>
+          <button class="control-button" id="next-step" type="button" disabled>Passo successivo</button>
+          <button class="control-button" id="full-solution" type="button">Soluzione completa</button>
+        </div>
+
+        <div class="practice-layout">
+          <article class="panel">
+            <div class="panel-header">
+              <h2 id="exercise-title"></h2>
+              <p id="exercise-source"></p>
+            </div>
+            <div class="panel-body">
+              <div class="meta-row" id="exercise-meta"></div>
+              <div class="content-text" id="exercise-text"></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Risoluzione guidata</h2>
+              <p id="solution-progress">Soluzione nascosta</p>
+            </div>
+            <div class="panel-body">
+              <div id="solution-text" class="content-text empty-solution">
+                Prova prima a impostare il ragionamento. Poi usa "Mostra spiegazione" per procedere un passaggio alla volta.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        File HTML autonomo: funziona anche offline e non richiede Python.
+        Fonti di orientamento: programma di matematica nel Documento del Consiglio di Classe, sezione 15.6;
+        <a href="https://it.wikipedia.org/wiki/Esame_di_maturit%C3%A0_%28ordinamento_italiano%29">struttura generale dell'Esame di Stato</a>;
+        <a href="https://it.wikipedia.org/wiki/Integrale">integrali</a>;
+        <a href="https://it.wikipedia.org/wiki/Teorema_di_Lagrange">teorema di Lagrange</a>;
+        <a href="https://it.wikipedia.org/wiki/Distribuzione_binomiale">distribuzione binomiale</a>.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const theoryTopics = [
+      {
+        id: "integrali",
+        title: "Integrali",
+        summary: "Primitive, integrale definito, formula di Newton-Leibniz, tecniche di calcolo, aree, volumi, valor medio e integrali generalizzati.",
+        body: `Nel programma svolto gli integrali non sono soltanto una tecnica di calcolo: sono un ponte tra analisi, geometria e modellizzazione.
+
+L'integrale indefinito cerca tutte le primitive di una funzione. Se F'(x)=f(x), allora una primitiva di f e' F e si scrive:
+
+integrale di f(x) dx = F(x) + C.
+
+La costante C e' necessaria perche' funzioni che differiscono per una costante hanno la stessa derivata.
+
+L'integrale definito ha invece un significato geometrico: misura un'area orientata. Se f e' positiva su [a,b], l'integrale rappresenta l'area sotto il grafico; se f e' negativa, il contributo e' negativo. Per calcolare un'area geometrica bisogna quindi controllare il segno della funzione e, se necessario, spezzare l'intervallo.
+
+La formula di Newton-Leibniz collega i due mondi:
+
+integrale da a a b di f(x) dx = F(b) - F(a),
+
+dove F e' una primitiva di f. Questo risultato rende l'integrale definito uno strumento operativo molto potente.
+
+Le tecniche di calcolo da saper riconoscere sono:
+
+- integrali immediati;
+- integrali di funzioni composte;
+- semplici funzioni razionali fratte;
+- integrazione per parti;
+- integrazione per sostituzione.
+
+Applicazioni tipiche di seconda prova:
+
+- area compresa tra una curva e l'asse x;
+- area tra due curve;
+- volume di un solido di rotazione;
+- valor medio integrale di una funzione continua;
+- integrali generalizzati quando l'intervallo e' illimitato o la funzione ha una discontinuita' infinita.`
+      },
+      {
+        id: "geometria_spazio",
+        title: "Geometria analitica dello spazio",
+        summary: "Punti, vettori, prodotto scalare, piani, rette, distanze, sfere e piano tangente.",
+        body: `La geometria analitica dello spazio traduce figure tridimensionali in equazioni e vettori. Questo permette di risolvere problemi geometrici con strumenti algebrici.
+
+Un punto nello spazio ha coordinate P(x,y,z). Un vettore descrive una direzione e uno spostamento. Le operazioni sui vettori servono per confrontare direzioni, costruire rette e piani, misurare angoli e distanze.
+
+Il prodotto scalare e' centrale:
+
+u . v = |u| |v| cos(alpha).
+
+Da qui si ricavano due informazioni importanti:
+
+- se u . v = 0, i vettori sono perpendicolari;
+- il prodotto scalare permette di calcolare l'angolo tra due direzioni.
+
+Un piano puo' essere descritto con un punto e un vettore normale. Se n=(a,b,c) e P0(x0,y0,z0), allora:
+
+a(x-x0) + b(y-y0) + c(z-z0) = 0.
+
+Una retta nello spazio si scrive spesso in forma parametrica:
+
+x = x0 + lt
+y = y0 + mt
+z = z0 + nt,
+
+dove (l,m,n) e' il vettore direzione.
+
+Nel programma rientrano anche:
+
+- distanza tra due punti;
+- distanza punto-piano;
+- distanza punto-retta;
+- intersezione tra piani e rette;
+- equazione della superficie sferica;
+- piano tangente a una sfera.
+
+Per affrontare un esercizio conviene sempre chiedersi prima quale oggetto e' dato e quale oggetto bisogna costruire: punto, vettore, retta, piano o sfera.`
+      },
+      {
+        id: "teoremi_funzioni",
+        title: "Funzioni continue e derivabili",
+        summary: "Continuita', punti singolari, zeri, Weierstrass, valori intermedi, derivata, Rolle, Lagrange, concavita' e flessi.",
+        body: `Questa parte del programma e' il cuore teorico dell'analisi. I teoremi non vanno imparati come frasi isolate: servono a capire quando una certa conclusione e' garantita e quando invece puo' fallire.
+
+Continuita' in un punto significa che il valore della funzione coincide con il limite della funzione in quel punto. Le ipotesi contano: molti teoremi valgono su intervalli chiusi e limitati, oppure richiedono continuita' o derivabilita'.
+
+Teorema degli zeri: se f e' continua in [a,b] e f(a), f(b) hanno segno opposto, allora esiste almeno un punto c in (a,b) tale che f(c)=0. Geometricamente, un grafico continuo che passa da quota negativa a quota positiva deve tagliare l'asse x.
+
+Teorema di Weierstrass: se f e' continua su un intervallo chiuso e limitato, allora ammette massimo e minimo assoluti. L'intervallo chiuso e limitato e' una ipotesi decisiva: senza di essa il risultato puo' fallire.
+
+Teorema dei valori intermedi: una funzione continua su [a,b] assume tutti i valori compresi tra f(a) e f(b). E' una formalizzazione dell'idea di grafico senza salti.
+
+Derivabilita' e continuita' sono legate: se una funzione e' derivabile in un punto, allora e' continua in quel punto. Il viceversa non e' sempre vero: angoli, cuspidi e tangenti verticali sono esempi tipici di punti di non derivabilita'.
+
+Teorema di Rolle: se f e' continua in [a,b], derivabile in (a,b) e f(a)=f(b), allora esiste c in (a,b) con f'(c)=0.
+
+Teorema di Lagrange: se f e' continua in [a,b] e derivabile in (a,b), allora esiste c tale che:
+
+f'(c) = (f(b)-f(a))/(b-a).
+
+La derivata seconda consente di studiare concavita' e flessi: un cambio di concavita' e' il segnale geometrico da cercare, mentre l'annullarsi di f'' e' solo un candidato da verificare.`
+      },
+      {
+        id: "probabilita",
+        title: "Distribuzioni di probabilita'",
+        summary: "Variabili aleatorie discrete, valore atteso, distribuzione binomiale e cenni alla distribuzione uniforme continua.",
+        body: `Nel programma svolto la probabilita' si concentra sulle distribuzioni, cioe' sui modelli che assegnano probabilita' ai possibili valori di una variabile aleatoria.
+
+Una variabile aleatoria numerica associa un numero a ogni esito di un esperimento casuale. Nel caso discreto i valori possibili sono finiti o numerabili, e la distribuzione si descrive con una tabella di probabilita'.
+
+Il valore atteso e' la media teorica della variabile aleatoria:
+
+E(X) = somma di x_i * P(X=x_i).
+
+Non va confuso con il valore piu' probabile: rappresenta il risultato medio su un numero molto grande di ripetizioni.
+
+La distribuzione binomiale descrive il numero di successi in n prove indipendenti, tutte con la stessa probabilita' di successo p. Se X conta i successi, allora:
+
+P(X=k) = C(n,k) p^k (1-p)^(n-k).
+
+Il valore atteso di una binomiale e':
+
+E(X) = n p.
+
+Una distribuzione uniforme continua su [a,b] modella invece una scelta casuale in cui tutti i punti dell'intervallo hanno la stessa densita' di probabilita'. In questo caso la probabilita' di cadere in un sottointervallo dipende dalla lunghezza del sottointervallo:
+
+P(c <= X <= d) = (d-c)/(b-a).
+
+In seconda prova e' importante impostare bene il modello: prima si capisce cosa conta la variabile aleatoria, poi si sceglie la distribuzione e solo dopo si calcola.`
+      }
+    ];
+
+    const theoryDeepDive = {
+      integrali: `APPROFONDIMENTO
+
+Idea guida: l'integrale nasce come limite di somme. Se divido [a,b] in tanti piccoli intervalli e sommo aree di rettangoli sempre piu' sottili, ottengo una quantita' che tende all'area orientata sotto il grafico.
+
+Il simbolo
+
+∫_a^b f(x) dx
+
+va letto cosi':
+- ∫ richiama una somma continua;
+- f(x) e' l'altezza variabile;
+- dx indica la piccola ampiezza orizzontale;
+- a e b sono gli estremi dell'intervallo.
+
+SCHEMA: integrale definito come area
+1. Trova gli estremi della regione.
+2. Capisci se f(x) e' positiva o negativa.
+3. Se cambia segno, spezza l'intervallo nei punti in cui f(x)=0.
+4. Usa ∫ f(x) dx per area orientata, ∫ |f(x)| dx per area geometrica.
+
+ESEMPIO GUIDATO: area tra due curve
+Se devi trovare l'area tra y=x e y=x²:
+1. Intersezioni: x=x² ⇒ x(x-1)=0 ⇒ x=0, x=1.
+2. In [0,1] vale x ≥ x².
+3. Area = ∫_0^1 (x-x²) dx = [x²/2 - x³/3]_0^1 = 1/6.
+
+TECNICHE DI CALCOLO
+
+Integrali immediati:
+∫ x^n dx = x^(n+1)/(n+1) + C, con n≠-1.
+∫ 1/x dx = ln|x| + C.
+∫ e^x dx = e^x + C.
+
+Funzione composta:
+Quando vedi f(g(x))·g'(x), prova la sostituzione u=g(x).
+Esempio: ∫ 2x/(1+x²) dx. Pongo u=1+x², du=2x dx, quindi ∫ du/u = ln|u|+C = ln(1+x²)+C.
+
+Integrazione per parti:
+∫ u·v' dx = u·v - ∫ u'·v dx.
+Si usa spesso quando compare un prodotto: x e^x, x sin x, x ln x.
+Scelta pratica: scegli u come la parte che si semplifica derivando.
+
+Funzioni razionali fratte semplici:
+Prima controlla se puoi dividere o scomporre.
+Esempio: ∫ 1/(x+1) dx = ln|x+1|+C.
+
+Volumi di rotazione attorno all'asse x:
+V = π ∫_a^b [R(x)]² dx.
+Se c'e' un foro interno:
+V = π ∫_a^b (R(x)²-r(x)²) dx.
+
+Valor medio integrale:
+M = 1/(b-a) ∫_a^b f(x) dx.
+Se f e' continua, esiste almeno un c∈[a,b] tale che f(c)=M.
+
+Integrali generalizzati:
+Se l'intervallo e' infinito o la funzione esplode, non si sostituisce direttamente ∞. Si introduce un limite:
+∫_1^∞ 1/x² dx = lim_{b→∞} ∫_1^b 1/x² dx.
+Se il limite e' finito, l'integrale converge; se e' infinito o non esiste, diverge.
+
+ERRORI TIPICI DA EVITARE
+- Dimenticare la costante C negli integrali indefiniti.
+- Confondere area orientata e area geometrica.
+- Usare il metodo dei dischi senza elevare al quadrato il raggio.
+- Scrivere ∫_a^∞ f(x) dx come se ∞ fosse un numero.
+- Usare sostituzione o parti senza cambiare correttamente gli estremi negli integrali definiti.`,
+
+      geometria_spazio: `APPROFONDIMENTO
+
+Idea guida: nello spazio la figura geometrica diventa un oggetto algebrico. Punto, vettore, retta, piano e sfera hanno ciascuno una propria "firma" matematica.
+
+PUNTI E VETTORI
+Se A(x_A,y_A,z_A) e B(x_B,y_B,z_B), allora
+
+AB⃗ = (x_B-x_A, y_B-y_A, z_B-z_A)
+
+e la distanza tra A e B e':
+
+d(A,B)=√((x_B-x_A)²+(y_B-y_A)²+(z_B-z_A)²).
+
+Il prodotto scalare:
+
+u⃗·v⃗ = u₁v₁ + u₂v₂ + u₃v₃ = |u⃗||v⃗|cosθ.
+
+Uso immediato:
+- u⃗·v⃗=0 ⇒ vettori perpendicolari;
+- cosθ = (u⃗·v⃗)/(|u⃗||v⃗|).
+
+RETTE
+Una retta si riconosce da un punto P₀ e da un vettore direzione v⃗=(l,m,n):
+
+x = x₀ + lt
+y = y₀ + mt
+z = z₀ + nt
+
+SCHEMA: retta passante per due punti
+1. Calcola AB⃗.
+2. Usa A come punto di partenza.
+3. Scrivi x=x_A+l t, y=y_A+m t, z=z_A+n t.
+
+PIANI
+Un piano si riconosce da un punto P₀ e da un vettore normale n⃗=(a,b,c):
+
+a(x-x₀)+b(y-y₀)+c(z-z₀)=0.
+
+Forma generale:
+
+ax+by+cz+d=0.
+
+Il vettore normale e' n⃗=(a,b,c).
+
+SCHEMA: piano per tre punti
+1. Costruisci due vettori del piano, per esempio AB⃗ e AC⃗.
+2. Trova un vettore normale perpendicolare a entrambi.
+3. Scrivi l'equazione del piano usando uno dei tre punti.
+
+DISTANZA PUNTO-PIANO
+Se Π: ax+by+cz+d=0 e P(x₀,y₀,z₀), allora
+
+d(P,Π)=|ax₀+by₀+cz₀+d|/√(a²+b²+c²).
+
+INTERSEZIONE RETTA-PIANO
+1. Sostituisci x(t), y(t), z(t) nell'equazione del piano.
+2. Se trovi un valore unico di t, c'e' un punto di intersezione.
+3. Se ottieni un'identita', la retta giace nel piano.
+4. Se ottieni una contraddizione, la retta e' parallela al piano.
+
+SFERA
+La sfera di centro C(x_C,y_C,z_C) e raggio r ha equazione:
+
+(x-x_C)²+(y-y_C)²+(z-z_C)²=r².
+
+Piano tangente alla sfera in P:
+Il raggio CP⃗ e' normale al piano tangente. Quindi:
+1. calcola CP⃗;
+2. usalo come normale;
+3. scrivi il piano passante per P.
+
+SCHEMA: piano e sfera
+Sia d la distanza del centro C dal piano e r il raggio della sfera.
+- d>r: piano esterno, nessuna intersezione;
+- d=r: piano tangente, un solo punto;
+- d<r: piano secante, intersezione circolare.
+
+ERRORI TIPICI DA EVITARE
+- Confondere vettore direzione della retta e vettore normale del piano.
+- Usare la formula della distanza punto-piano senza valore assoluto.
+- Dire che due rette nello spazio non parallele sono per forza incidenti: possono essere sghembe.
+- Scrivere il piano tangente alla sfera usando il centro invece del punto di tangenza.`,
+
+      teoremi_funzioni: `APPROFONDIMENTO
+
+Idea guida: i teoremi dell'analisi sono "macchine logiche". Non dicono solo che cosa succede: dicono sotto quali ipotesi succede. In seconda prova, spesso il punto non e' fare un conto lungo, ma riconoscere quale teorema autorizza una conclusione.
+
+CONTINUITA'
+f e' continua in x₀ se:
+
+lim_{x→x₀} f(x) = f(x₀).
+
+Questo richiede tre cose:
+1. f(x₀) esiste;
+2. il limite per x→x₀ esiste;
+3. limite e valore coincidono.
+
+Punti singolari tipici:
+- discontinuita' eliminabile: il limite esiste ma il valore manca o e' sbagliato;
+- discontinuita' di salto: limiti laterali finiti ma diversi;
+- discontinuita' infinita: almeno un limite laterale e' infinito.
+
+TEOREMA DEGLI ZERI
+Ipotesi:
+f continua in [a,b],
+f(a)·f(b)<0.
+
+Tesi:
+∃c∈(a,b) tale che f(c)=0.
+
+Uso nella prova:
+Serve per dimostrare l'esistenza di una soluzione. Non la calcola necessariamente.
+
+Per dimostrare l'unicita', aggiungi spesso la monotonia:
+se f'(x)>0 per ogni x dell'intervallo, allora f e' strettamente crescente e lo zero e' unico.
+
+WEIERSTRASS
+Ipotesi:
+f continua su [a,b], intervallo chiuso e limitato.
+
+Tesi:
+f assume massimo e minimo assoluti.
+
+Attenzione: "assume" significa che esistono punti reali in cui il valore massimo/minimo viene raggiunto. Su (0,1), f(x)=x non assume ne' 0 ne' 1: non c'e' contraddizione, perche' l'intervallo non e' chiuso.
+
+VALORI INTERMEDI
+Se f e' continua, passando da f(a) a f(b) assume tutti i valori intermedi. Il teorema degli zeri e' il caso particolare in cui il valore intermedio e' 0.
+
+DERIVABILITA'
+Se f e' derivabile in x₀, allora f e' continua in x₀.
+Il contrario non vale: |x| e' continua in 0 ma non derivabile in 0.
+
+Punti di non derivabilita':
+- punto angoloso: derivate laterali finite ma diverse;
+- cuspide: derivate laterali infinite di segno opposto;
+- tangente verticale: rapporto incrementale infinito.
+
+ROLLE
+Ipotesi:
+f continua in [a,b],
+f derivabile in (a,b),
+f(a)=f(b).
+
+Tesi:
+∃c∈(a,b) tale che f'(c)=0.
+
+Significato geometrico: se il grafico parte e arriva alla stessa quota, almeno una tangente interna e' orizzontale.
+
+LAGRANGE
+Ipotesi:
+f continua in [a,b],
+f derivabile in (a,b).
+
+Tesi:
+
+∃c∈(a,b): f'(c) = (f(b)-f(a))/(b-a).
+
+Significato geometrico: almeno una tangente e' parallela alla secante degli estremi.
+
+Corollari utili:
+- se f'(x)>0 in un intervallo, f e' crescente;
+- se f'(x)<0, f e' decrescente;
+- se f'(x)=0 in un intervallo, f e' costante.
+
+CONCAVITA' E FLESSI
+Se f''(x)>0, il grafico e' concavo verso l'alto.
+Se f''(x)<0, il grafico e' concavo verso il basso.
+Un flesso richiede cambio di concavita'. La condizione f''(x₀)=0 da sola non basta: e' solo un candidato.
+
+SCHEMA: esercizio teorico sui teoremi
+1. Scrivi la funzione e l'intervallo.
+2. Controlla una per una le ipotesi.
+3. Solo dopo applica la tesi.
+4. Se serve unicita', usa monotonia o assurdo.
+5. Se trovi un controesempio, individua quale ipotesi manca.
+
+ERRORI TIPICI DA EVITARE
+- Applicare Rolle senza verificare f(a)=f(b).
+- Applicare Weierstrass su intervalli aperti o illimitati.
+- Confondere teorema degli zeri con calcolo esplicito dello zero.
+- Dire che f''(x₀)=0 implica automaticamente un flesso.`,
+
+      probabilita: `APPROFONDIMENTO
+
+Idea guida: una distribuzione di probabilita' e' una descrizione completa dei valori che puo' assumere una variabile aleatoria e delle probabilita' associate.
+
+VARIABILE ALEATORIA DISCRETA
+Una variabile aleatoria X associa un numero agli esiti di un esperimento casuale.
+Esempio: lancio due dadi e X = somma dei punteggi. X puo' valere 2,3,...,12.
+
+Distribuzione discreta:
+si scrive spesso come tabella:
+
+xᵢ        x₁   x₂   x₃   ...
+P(X=xᵢ)  p₁   p₂   p₃   ...
+
+Deve valere:
+
+pᵢ ≥ 0 per ogni i
+Σ pᵢ = 1.
+
+VALORE ATTESO
+
+E(X)=Σ xᵢ·P(X=xᵢ).
+
+Interpretazione: media teorica su moltissime ripetizioni dell'esperimento.
+Non e' necessariamente un valore possibile. Per esempio, il valore atteso di un lancio di dado e' 3,5, ma nessuna faccia vale 3,5.
+
+DISTRIBUZIONE BINOMIALE
+X~B(n,p) quando:
+1. ci sono n prove;
+2. ogni prova ha due esiti: successo/insuccesso;
+3. le prove sono indipendenti;
+4. la probabilita' di successo p e' costante;
+5. X conta il numero di successi.
+
+Formula:
+
+P(X=k)=C(n,k)p^k(1-p)^(n-k).
+
+Valore atteso:
+
+E(X)=np.
+
+SCHEMA: riconoscere una binomiale
+- La domanda dice "numero di successi"?
+- Le prove sono indipendenti?
+- La probabilita' resta uguale?
+- Il numero di prove e' fissato?
+Se tutte le risposte sono si', usa B(n,p).
+
+ESEMPIO GUIDATO
+Un test ha 8 domande, 4 alternative, una corretta. Risposta a caso.
+Successo = risposta corretta, p=1/4, n=8.
+X~B(8,1/4).
+P(X=3)=C(8,3)(1/4)^3(3/4)^5.
+E(X)=8·1/4=2.
+
+ALMENO UNO
+Molte probabilita' con "almeno uno" si calcolano meglio col complementare:
+
+P(X≥1)=1-P(X=0).
+
+UNIFORME CONTINUA
+X uniforme su [a,b] significa che tutti i sottointervalli della stessa lunghezza sono ugualmente probabili.
+
+P(c≤X≤d) = (d-c)/(b-a), con a≤c≤d≤b.
+
+Esempio:
+X uniforme su [2,8].
+P(3≤X≤5)=(5-3)/(8-2)=2/6=1/3.
+
+ERRORI TIPICI DA EVITARE
+- Usare la binomiale quando le prove non sono indipendenti.
+- Dimenticare il coefficiente C(n,k).
+- Confondere "esattamente k" con "almeno k".
+- Interpretare il valore atteso come risultato certo.
+- Nella uniforme continua, assegnare probabilita' positiva a un singolo punto: P(X=3)=0.`
+    };
+
+    const fromZeroGuide = {
+      integrali: `GUIDA COMPLETA DA ZERO
+
+1. Che problema risolvono gli integrali
+Quando studi una derivata parti da una funzione e misuri come cambia. Con gli integrali fai spesso il percorso inverso: conosci una variazione e vuoi ricostruire una grandezza complessiva.
+
+Esempio intuitivo:
+Se v(t) e' la velocita' di un corpo, l'area sotto il grafico velocita'-tempo restituisce lo spazio percorso. Per questo l'integrale non e' solo una formula: e' un accumulo continuo.
+
+2. Primitiva e integrale indefinito
+Una funzione F e' primitiva di f in un intervallo se:
+
+F′(x)=f(x)
+
+Allora si scrive:
+
+∫ f(x) dx = F(x)+C
+
+La costante C e' obbligatoria. Infatti:
+
+(x²)′=2x
+(x²+7)′=2x
+(x²−100)′=2x
+
+Tutte queste primitive differiscono per una costante.
+
+3. Regole fondamentali
+Linearita':
+
+∫ [a f(x)+b g(x)] dx = a∫ f(x) dx + b∫ g(x) dx
+
+Potenze:
+
+∫ xⁿ dx = xⁿ⁺¹/(n+1)+C, con n≠−1
+
+Caso speciale:
+
+∫ 1/x dx = ln|x|+C
+
+Esponenziale:
+
+∫ eˣ dx = eˣ+C
+
+4. Integrale definito
+L'integrale definito:
+
+∫ₐᵇ f(x) dx
+
+misura un'area orientata:
+- positiva se il grafico sta sopra l'asse x;
+- negativa se il grafico sta sotto l'asse x;
+- somma algebrica se attraversa l'asse.
+
+Formula di Newton-Leibniz:
+
+∫ₐᵇ f(x) dx = F(b)−F(a)
+
+dove F e' una primitiva di f.
+
+5. Area geometrica
+Se ti chiedono un'area, non puoi dare un risultato negativo.
+
+Schema:
+1. Trova gli zeri della funzione o le intersezioni tra curve.
+2. Dividi l'intervallo se la funzione cambia segno.
+3. Integra la funzione superiore meno quella inferiore.
+
+Area tra due curve:
+
+A = ∫ₐᵇ [f(x)−g(x)] dx
+
+dove f(x)≥g(x) in [a,b].
+
+6. Volumi di rotazione
+Se una regione ruota attorno all'asse x:
+
+V = π∫ₐᵇ [R(x)]² dx
+
+Se c'e' una corona circolare:
+
+V = π∫ₐᵇ ([R(x)]²−[r(x)]²) dx
+
+Qui R(x) e' il raggio esterno e r(x) il raggio interno.
+
+7. Tecniche di calcolo
+
+Sostituzione
+La usi quando compare una funzione composta e vicino la sua derivata.
+
+Esempio:
+
+∫ 2x/(1+x²) dx
+
+Poni u=1+x², allora du=2x dx. Ottieni:
+
+∫ du/u = ln|u|+C = ln(1+x²)+C
+
+Integrazione per parti
+
+∫ u·v′ dx = u·v−∫ u′·v dx
+
+La usi nei prodotti, per esempio x·eˣ oppure x·ln x.
+
+Funzioni razionali fratte
+Se hai una frazione algebrica, prima chiediti:
+- il numeratore e' la derivata del denominatore?
+- posso scomporre?
+- posso dividere polinomi?
+
+8. Valor medio integrale
+Il valor medio di f in [a,b] e':
+
+M = 1/(b−a) ∫ₐᵇ f(x) dx
+
+Se f e' continua, esiste almeno un c∈[a,b] tale che:
+
+f(c)=M
+
+9. Integrali generalizzati
+Sono integrali in cui:
+- l'intervallo e' infinito;
+- oppure la funzione ha un punto in cui non e' limitata.
+
+Esempio:
+
+∫₁⁺∞ 1/x² dx = lim_{b→+∞} ∫₁ᵇ 1/x² dx
+
+Se il limite e' finito, l'integrale converge.
+
+10. Metodo di studio
+Prima impara a riconoscere il tipo di integrale, poi calcola. In prova la parte difficile spesso non e' la primitiva, ma scegliere correttamente l'impostazione.`,
+
+      geometria_spazio: `GUIDA COMPLETA DA ZERO
+
+1. Perche' servono i vettori
+Nello spazio non basta sapere dove si trova un punto: spesso devi descrivere una direzione. Il vettore serve proprio a questo.
+
+Se A(x₁,y₁,z₁) e B(x₂,y₂,z₂), allora:
+
+AB⃗=(x₂−x₁, y₂−y₁, z₂−z₁)
+
+2. Distanza tra due punti
+
+d(A,B)=√[(x₂−x₁)²+(y₂−y₁)²+(z₂−z₁)²]
+
+Questa e' la formula di Pitagora estesa allo spazio.
+
+3. Prodotto scalare
+Per u⃗=(u₁,u₂,u₃) e v⃗=(v₁,v₂,v₃):
+
+u⃗·v⃗ = u₁v₁+u₂v₂+u₃v₃
+
+Inoltre:
+
+u⃗·v⃗ = |u⃗||v⃗|cosθ
+
+Conseguenze:
+- se u⃗·v⃗=0, i vettori sono perpendicolari;
+- l'angolo θ si trova con cosθ=(u⃗·v⃗)/(|u⃗||v⃗|).
+
+4. Retta nello spazio
+Una retta ha bisogno di:
+- un punto P₀(x₀,y₀,z₀);
+- un vettore direzione v⃗=(l,m,n).
+
+Forma parametrica:
+
+x=x₀+lt
+y=y₀+mt
+z=z₀+nt
+
+Il parametro t scorre tutti i punti della retta.
+
+5. Piano nello spazio
+Un piano ha bisogno di:
+- un punto P₀(x₀,y₀,z₀);
+- un vettore normale n⃗=(a,b,c), cioe' perpendicolare al piano.
+
+Equazione:
+
+a(x−x₀)+b(y−y₀)+c(z−z₀)=0
+
+Forma generale:
+
+ax+by+cz+d=0
+
+6. Come costruire un piano
+
+Piano dato un punto e una normale
+Sostituisci direttamente nella formula.
+
+Piano per tre punti
+1. Costruisci AB⃗ e AC⃗.
+2. Trova un vettore normale perpendicolare a entrambi.
+3. Usa uno dei punti per scrivere l'equazione.
+
+7. Distanza punto-piano
+Se Π: ax+by+cz+d=0 e P(x₀,y₀,z₀):
+
+d(P,Π)=|ax₀+by₀+cz₀+d|/√(a²+b²+c²)
+
+Il valore assoluto e' fondamentale: una distanza non puo' essere negativa.
+
+8. Posizione reciproca retta-piano
+Sostituisci la forma parametrica della retta nel piano.
+
+Ottieni:
+- un valore di t: retta incidente;
+- identita': retta contenuta nel piano;
+- impossibilita': retta parallela esterna.
+
+9. Sfera
+La sfera di centro C(xC,yC,zC) e raggio r:
+
+(x−xC)²+(y−yC)²+(z−zC)²=r²
+
+Per verificare se P appartiene alla sfera, sostituisci le coordinate di P.
+
+10. Piano tangente a una sfera
+Se P e' un punto della sfera, il piano tangente in P e' perpendicolare al raggio CP⃗.
+
+Schema:
+1. Calcola CP⃗=P−C.
+2. Usa CP⃗ come normale del piano.
+3. Scrivi il piano passante per P.
+
+11. Piano e sfera
+Sia d la distanza del centro dal piano.
+
+d>r ⇒ piano esterno
+d=r ⇒ piano tangente
+d<r ⇒ piano secante
+
+Se il piano e' secante, la sezione e' una circonferenza e il suo raggio ρ si trova con:
+
+ρ²+d²=r²`,
+
+      teoremi_funzioni: `GUIDA COMPLETA DA ZERO
+
+1. Funzione, dominio e grafico
+Una funzione associa a ogni x del dominio un solo valore y=f(x). Prima di usare teoremi devi sapere dove la funzione esiste.
+
+Esempi:
+- un denominatore non puo' essere zero;
+- una radice pari richiede radicando ≥0;
+- un logaritmo richiede argomento >0.
+
+2. Continuita'
+Una funzione e' continua in x₀ se il grafico non ha buchi, salti o esplosioni in quel punto.
+
+Definizione operativa:
+
+lim_{x→x₀} f(x)=f(x₀)
+
+Per verificarla controlli:
+1. f(x₀) esiste;
+2. il limite esiste;
+3. limite e valore coincidono.
+
+3. Tipi di discontinuita'
+
+Eliminabile:
+il limite esiste ma il valore e' assente o diverso.
+
+Di salto:
+i limiti laterali sono finiti ma diversi.
+
+Infinita:
+almeno un limite laterale vale +∞ o −∞.
+
+4. Teorema degli zeri
+Se f e' continua in [a,b] e:
+
+f(a)·f(b)<0
+
+allora esiste c∈(a,b) tale che:
+
+f(c)=0
+
+Questo teorema dimostra esistenza, non necessariamente trova c.
+
+5. Teorema dei valori intermedi
+Se f e' continua in [a,b], allora assume tutti i valori compresi tra f(a) e f(b). Il teorema degli zeri e' un caso particolare.
+
+6. Teorema di Weierstrass
+Se f e' continua su un intervallo chiuso e limitato [a,b], allora assume massimo e minimo assoluti.
+
+Parole chiave:
+- continua;
+- chiuso;
+- limitato.
+
+Se manca una sola di queste condizioni, il teorema puo' fallire.
+
+7. Derivata
+La derivata misura la pendenza istantanea:
+
+f′(x₀)=lim_{h→0} [f(x₀+h)−f(x₀)]/h
+
+Significati:
+- geometrico: pendenza della tangente;
+- fisico: velocita' istantanea;
+- analitico: tasso di variazione.
+
+8. Derivabilita' e continuita'
+Se f e' derivabile in x₀, allora e' continua in x₀.
+Il contrario non vale.
+
+Esempio:
+
+f(x)=|x|
+
+e' continua in 0, ma non derivabile in 0 perche' le pendenze laterali sono diverse.
+
+9. Punti di non derivabilita'
+- Punto angoloso: derivate laterali finite ma diverse.
+- Cuspide: derivate laterali infinite con segni opposti.
+- Tangente verticale: rapporto incrementale infinito.
+
+10. Teorema di Rolle
+Ipotesi:
+f continua in [a,b]
+f derivabile in (a,b)
+f(a)=f(b)
+
+Tesi:
+
+∃c∈(a,b): f′(c)=0
+
+11. Teorema di Lagrange
+Ipotesi:
+f continua in [a,b]
+f derivabile in (a,b)
+
+Tesi:
+
+∃c∈(a,b): f′(c)=[f(b)−f(a)]/(b−a)
+
+La tangente in c e' parallela alla secante che unisce gli estremi.
+
+12. Monotonia
+Se f′(x)>0 in un intervallo, f e' crescente.
+Se f′(x)<0, f e' decrescente.
+Se f′(x)=0 in tutto l'intervallo, f e' costante.
+
+13. Concavita' e flessi
+La derivata seconda misura come cambia la pendenza.
+
+f″(x)>0 ⇒ concavita' verso l'alto
+f″(x)<0 ⇒ concavita' verso il basso
+
+Un flesso richiede cambio di concavita'. La condizione f″(x₀)=0 da sola non basta.
+
+14. Metodo di studio
+Per ogni teorema devi saper dire:
+1. ipotesi;
+2. tesi;
+3. significato geometrico;
+4. esempio in cui funziona;
+5. controesempio se manca un'ipotesi.`,
+
+      probabilita: `GUIDA COMPLETA DA ZERO
+
+1. Esperimento casuale
+Un esperimento e' casuale quando il risultato non e' prevedibile con certezza, ma l'insieme dei risultati possibili e' descrivibile.
+
+Esempi:
+- lancio di una moneta;
+- estrazione da un'urna;
+- risposte corrette in un test;
+- tempo di attesa o scelta casuale in un intervallo.
+
+2. Evento
+Un evento e' un insieme di esiti. Se lancio un dado, l'evento "numero pari" e':
+
+{2,4,6}
+
+3. Variabile aleatoria
+Una variabile aleatoria trasforma un esito in un numero.
+
+Esempio:
+Lancio tre monete. X = numero di teste.
+Allora X puo' valere:
+
+0, 1, 2, 3
+
+4. Distribuzione discreta
+Una distribuzione discreta assegna una probabilita' a ciascun valore:
+
+P(X=xᵢ)=pᵢ
+
+con:
+
+pᵢ≥0
+Σpᵢ=1
+
+5. Valore atteso
+
+E(X)=Σ xᵢpᵢ
+
+E' la media teorica su molte ripetizioni. Non deve per forza essere un valore che X puo' assumere.
+
+Esempio:
+Un dado equilibrato ha:
+
+E(X)=(1+2+3+4+5+6)/6 = 7/2
+
+Il valore 7/2 non compare su nessuna faccia.
+
+6. Prova di Bernoulli
+Una prova di Bernoulli ha due esiti:
+- successo, con probabilita' p;
+- insuccesso, con probabilita' 1−p.
+
+7. Distribuzione binomiale
+X segue una binomiale se conta il numero di successi in n prove di Bernoulli indipendenti con probabilita' p costante.
+
+Scrittura:
+
+X∼B(n,p)
+
+Formula:
+
+P(X=k)=C(n,k)pᵏ(1−p)ⁿ⁻ᵏ
+
+dove:
+
+C(n,k)=n!/[k!(n−k)!]
+
+Valore atteso:
+
+E(X)=np
+
+8. Come riconoscere la binomiale
+Controlla quattro domande:
+1. Il numero di prove n e' fissato?
+2. Ogni prova ha due soli esiti?
+3. Le prove sono indipendenti?
+4. La probabilita' p resta costante?
+
+Se si', puoi usare la binomiale.
+
+9. "Almeno uno"
+Spesso conviene usare il complementare:
+
+P(X≥1)=1−P(X=0)
+
+10. Distribuzione uniforme continua
+X e' uniforme su [a,b] quando tutti gli intervalli della stessa lunghezza sono ugualmente probabili.
+
+Per a≤c≤d≤b:
+
+P(c≤X≤d)=(d−c)/(b−a)
+
+Un singolo punto ha probabilita' zero:
+
+P(X=c)=0
+
+11. Metodo di studio
+Prima di calcolare, scrivi sempre:
+- che cosa rappresenta X;
+- quali valori puo' assumere;
+- quale modello stai usando;
+- quali parametri ha il modello.`
+    };
+
+    const methodNotes = {
+      integrali: `SCHEMA DI ATTACCO
+1. Prima interpreta il significato: primitiva, area, volume, valor medio o convergenza?
+2. Se e' un'area, cerca intersezioni e segno della funzione.
+3. Se e' un volume di rotazione, identifica il raggio e ricordati il quadrato.
+4. Se e' un integrale generalizzato, sostituisci l'estremo critico con un limite.
+5. Alla fine controlla dimensione e segno: un'area o un volume non possono essere negativi.`,
+
+      teoremi: `SCHEMA DI ATTACCO
+1. Scrivi sempre funzione e intervallo.
+2. Verifica le ipotesi prima di usare il teorema.
+3. Distingui esistenza da calcolo: un teorema puo' garantire che un punto esiste senza dirti subito qual e'.
+4. Se devi dimostrare unicita', cerca monotonia tramite il segno della derivata.
+5. Se devi costruire un controesempio, individua quale ipotesi del teorema manca.`,
+
+      geometria: `SCHEMA DI ATTACCO
+1. Traduci i dati in oggetti: punto, vettore, retta, piano, sfera.
+2. Per una retta cerca un punto e un vettore direzione.
+3. Per un piano cerca un punto e un vettore normale.
+4. Per una sfera leggi centro e raggio dalla forma canonica.
+5. Verifica sempre sostituendo: un punto trovato deve soddisfare le equazioni.`,
+
+      probabilita: `SCHEMA DI ATTACCO
+1. Definisci la variabile aleatoria: che cosa conta X?
+2. Chiediti se il modello e' discreto o continuo.
+3. Per la binomiale controlla: prove indipendenti, due esiti, probabilita' costante, numero di prove fissato.
+4. Per "almeno uno" prova il complementare.
+5. Interpreta il valore atteso come media teorica, non come previsione certa.`
+    };
+
+    const exercises = [
+      {
+        id: "2016-q-integrale-area-volume",
+        year: 2016,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato su integrali e aree",
+        title: "Area e volume da una parabola",
+        topics: ["integrali", "aree", "volumi di rotazione"],
+        text: `Considera la funzione
+
+f(x) = 4 - x^2.
+
+1. Calcola l'area della regione piana limitata dal grafico di f e dall'asse x.
+2. Calcola il volume del solido ottenuto ruotando tale regione attorno all'asse x.`,
+        steps: [
+          {
+            title: "1. Individuare la regione",
+            explanation: `Gli estremi della regione sono le intersezioni con l'asse x:
+
+4 - x^2 = 0
+x^2 = 4
+x = -2 oppure x = 2.
+
+Nell'intervallo [-2,2] la funzione e' positiva, quindi l'area geometrica coincide con l'integrale definito.`
+          },
+          {
+            title: "2. Calcolare l'area",
+            explanation: `Impostiamo:
+
+A = integrale da -2 a 2 di (4 - x^2) dx.
+
+Una primitiva e':
+
+F(x) = 4x - x^3/3.
+
+Allora:
+
+A = F(2) - F(-2)
+  = (8 - 8/3) - (-8 + 8/3)
+  = 16/3 + 16/3
+  = 32/3.`
+          },
+          {
+            title: "3. Impostare il volume di rotazione",
+            explanation: `Ruotando attorno all'asse x, si usa il metodo dei dischi:
+
+V = pi * integrale da -2 a 2 di [f(x)]^2 dx
+  = pi * integrale da -2 a 2 di (4 - x^2)^2 dx.`
+          },
+          {
+            title: "4. Sviluppare e integrare",
+            explanation: `Sviluppiamo:
+
+(4 - x^2)^2 = 16 - 8x^2 + x^4.
+
+Poiche' la funzione e' pari:
+
+integrale da -2 a 2 = 2 * integrale da 0 a 2.
+
+Quindi:
+
+V = pi * 2 * [16x - (8/3)x^3 + x^5/5] da 0 a 2
+  = pi * 2 * [32 - 64/3 + 32/5]
+  = pi * 2 * (256/15)
+  = 512pi/15.`
+          },
+          {
+            title: "5. Risultati",
+            explanation: `L'area vale:
+
+A = 32/3.
+
+Il volume del solido di rotazione vale:
+
+V = 512pi/15.`
+          }
+        ]
+      },
+      {
+        id: "2017-q-teorema-lagrange",
+        year: 2017,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato su Rolle e Lagrange",
+        title: "Applicazione del teorema di Lagrange",
+        topics: ["teoremi sulle funzioni", "derivate", "Lagrange"],
+        text: `Sia
+
+f(x) = x^3 - 3x
+
+nell'intervallo [-2, 2].
+
+1. Verifica che sono soddisfatte le ipotesi del teorema di Lagrange.
+2. Determina i punti c in (-2,2) per cui vale la tesi del teorema.
+3. Interpreta geometricamente il risultato.`,
+        steps: [
+          {
+            title: "1. Controllare le ipotesi",
+            explanation: `La funzione f(x)=x^3-3x e' un polinomio. I polinomi sono continui e derivabili in tutto R.
+
+Quindi f e' continua in [-2,2] e derivabile in (-2,2): le ipotesi del teorema di Lagrange sono soddisfatte.`
+          },
+          {
+            title: "2. Calcolare la pendenza media",
+            explanation: `La pendenza della secante tra gli estremi e':
+
+[f(2)-f(-2)] / [2-(-2)].
+
+Calcoliamo:
+
+f(2)=8-6=2
+f(-2)=-8+6=-2
+
+Quindi:
+
+(2-(-2))/4 = 4/4 = 1.`
+          },
+          {
+            title: "3. Imporre la tesi",
+            explanation: `Il teorema assicura almeno un c in (-2,2) tale che:
+
+f'(c) = 1.
+
+La derivata e':
+
+f'(x)=3x^2-3.
+
+Allora:
+
+3c^2 - 3 = 1
+3c^2 = 4
+c^2 = 4/3
+c = +/- 2/sqrt(3).`
+          },
+          {
+            title: "4. Verificare che i punti sono interni",
+            explanation: `I due valori
+
+c = -2/sqrt(3) e c = 2/sqrt(3)
+
+appartengono entrambi all'intervallo (-2,2), quindi sono accettabili.`
+          },
+          {
+            title: "5. Interpretazione geometrica",
+            explanation: `La secante che unisce i punti del grafico di ascissa -2 e 2 ha coefficiente angolare 1. Nei due punti trovati la tangente al grafico ha la stessa pendenza della secante. Questo e' esattamente il significato geometrico del teorema di Lagrange.`
+          }
+        ]
+      },
+      {
+        id: "2018-p-geometria-spazio-sfera",
+        year: 2018,
+        kind: "Problema",
+        source: "Seconda prova dal 2015 in poi, problema riformulato su geometria analitica dello spazio",
+        title: "Sfera, piano tangente e retta nello spazio",
+        topics: ["geometria analitica dello spazio", "sfera", "piano tangente", "retta parametrica"],
+        text: `Nello spazio sono dati il punto C(1, -1, 2) e la sfera
+
+(x - 1)^2 + (y + 1)^2 + (z - 2)^2 = 9.
+
+1. Determina il raggio della sfera.
+2. Verifica che P(1, 2, 2) appartiene alla sfera.
+3. Trova l'equazione del piano tangente alla sfera nel punto P.
+4. Determina una forma parametrica della retta passante per C e P.`,
+        steps: [
+          {
+            title: "1. Leggere centro e raggio",
+            explanation: `L'equazione della sfera e' gia' in forma canonica:
+
+(x - x_C)^2 + (y - y_C)^2 + (z - z_C)^2 = r^2.
+
+Il centro e' C(1,-1,2) e r^2=9, quindi:
+
+r = 3.`
+          },
+          {
+            title: "2. Verificare l'appartenenza di P",
+            explanation: `Sostituiamo P(1,2,2):
+
+(1-1)^2 + (2+1)^2 + (2-2)^2 = 0 + 9 + 0 = 9.
+
+Il punto P appartiene alla sfera.`
+          },
+          {
+            title: "3. Trovare il vettore normale al piano tangente",
+            explanation: `Il piano tangente a una sfera in P e' perpendicolare al raggio CP. Quindi un vettore normale al piano e':
+
+CP = P - C = (1-1, 2-(-1), 2-2) = (0,3,0).
+
+Possiamo usare come normale anche (0,1,0).`
+          },
+          {
+            title: "4. Scrivere il piano tangente",
+            explanation: `Un piano con normale n=(0,1,0) passante per P(1,2,2) ha equazione:
+
+0(x-1) + 1(y-2) + 0(z-2) = 0.
+
+Quindi:
+
+y = 2.`
+          },
+          {
+            title: "5. Retta passante per C e P",
+            explanation: `La direzione della retta e' ancora CP=(0,3,0), equivalente a (0,1,0). Una forma parametrica e':
+
+x = 1
+y = -1 + t
+z = 2
+
+con t reale. Per t=3 si ottiene P.`
+          }
+        ]
+      },
+      {
+        id: "2019-q-binomiale",
+        year: 2019,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato su distribuzione binomiale",
+        title: "Distribuzione binomiale e valore atteso",
+        topics: ["probabilita", "distribuzione binomiale", "valore atteso"],
+        text: `Un test a risposta multipla contiene 8 domande indipendenti. Ogni domanda ha 4 alternative, una sola corretta. Uno studente risponde completamente a caso.
+
+Sia X il numero di risposte corrette.
+
+1. Quale distribuzione segue X?
+2. Calcola la probabilita' che lo studente dia esattamente 3 risposte corrette.
+3. Calcola il valore atteso di X.`,
+        steps: [
+          {
+            title: "1. Riconoscere il modello",
+            explanation: `Ogni domanda e' una prova con due esiti: successo, se la risposta e' corretta, oppure insuccesso. Le prove sono indipendenti e hanno la stessa probabilita' di successo.
+
+La probabilita' di rispondere correttamente a caso e':
+
+p = 1/4.
+
+Quindi X segue una distribuzione binomiale:
+
+X ~ B(8, 1/4).`
+          },
+          {
+            title: "2. Scrivere la formula binomiale",
+            explanation: `Per una binomiale:
+
+P(X=k) = C(n,k) p^k (1-p)^(n-k).
+
+Qui n=8, p=1/4 e k=3.`
+          },
+          {
+            title: "3. Calcolare P(X=3)",
+            explanation: `Sostituiamo:
+
+P(X=3) = C(8,3) (1/4)^3 (3/4)^5.
+
+Poiche' C(8,3)=56:
+
+P(X=3) = 56 * (1/64) * (243/1024)
+       = 13608 / 65536
+       = circa 0.2076.`
+          },
+          {
+            title: "4. Calcolare il valore atteso",
+            explanation: `Per una distribuzione binomiale il valore atteso e':
+
+E(X) = n p.
+
+Quindi:
+
+E(X) = 8 * 1/4 = 2.`
+          },
+          {
+            title: "5. Interpretazione",
+            explanation: `Se lo studente risponde a caso, in media ci si aspettano 2 risposte corrette su 8. Questo non significa che otterra' sempre 2, ma che 2 e' la media teorica su molte ripetizioni dello stesso esperimento.`
+          }
+        ]
+      },
+      {
+        id: "2022-q-integrale-generalizzato",
+        year: 2022,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato su integrali generalizzati",
+        title: "Convergenza di un integrale generalizzato",
+        topics: ["integrali generalizzati", "limiti", "primitive"],
+        text: `Studia la convergenza dell'integrale generalizzato
+
+integrale da 1 a +infinito di 1/x^2 dx
+
+e, se converge, calcolane il valore.`,
+        steps: [
+          {
+            title: "1. Riconoscere perche' e' generalizzato",
+            explanation: `L'intervallo di integrazione e' illimitato: l'estremo superiore e' +infinito. Per definizione si introduce un parametro b e poi si passa al limite:
+
+integrale da 1 a +infinito di 1/x^2 dx =
+lim[b -> +infinito] integrale da 1 a b di 1/x^2 dx.`
+          },
+          {
+            title: "2. Calcolare una primitiva",
+            explanation: `Scriviamo 1/x^2 come x^(-2). Una primitiva e':
+
+integrale di x^(-2) dx = -x^(-1) = -1/x.`
+          },
+          {
+            title: "3. Valutare l'integrale su [1,b]",
+            explanation: `Calcoliamo:
+
+integrale da 1 a b di 1/x^2 dx = [-1/x] da 1 a b
+= -1/b - (-1)
+= 1 - 1/b.`
+          },
+          {
+            title: "4. Passare al limite",
+            explanation: `Ora:
+
+lim[b -> +infinito] (1 - 1/b) = 1.
+
+Il limite esiste ed e' finito, quindi l'integrale generalizzato converge.`
+          },
+          {
+            title: "5. Conclusione",
+            explanation: `L'integrale e' convergente e vale:
+
+integrale da 1 a +infinito di 1/x^2 dx = 1.`
+          }
+        ]
+      }
+    ];
+
+    exercises.push(
+      {
+        id: "2015-q-valor-medio-integrale",
+        year: 2015,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sul valor medio integrale",
+        title: "Valor medio integrale",
+        topics: ["integrali", "valor medio"],
+        text: `Calcola il valor medio della funzione
+
+f(x) = x^2 + 1
+
+nell'intervallo [0, 3]. Determina poi un punto c dell'intervallo in cui la funzione assume tale valore medio.`,
+        steps: [
+          {
+            title: "1. Richiamare la formula",
+            explanation: `Il valor medio integrale di una funzione continua in [a,b] e':
+
+M = 1/(b-a) * integrale da a a b di f(x) dx.
+
+Qui a=0, b=3 e f(x)=x^2+1.`
+          },
+          {
+            title: "2. Calcolare l'integrale",
+            explanation: `Una primitiva di x^2+1 e':
+
+F(x) = x^3/3 + x.
+
+Quindi:
+
+integrale da 0 a 3 di (x^2+1) dx = F(3)-F(0) = 9+3 = 12.`
+          },
+          {
+            title: "3. Calcolare il valor medio",
+            explanation: `Dividiamo per la lunghezza dell'intervallo:
+
+M = 12/(3-0) = 4.`
+          },
+          {
+            title: "4. Trovare il punto c",
+            explanation: `Cerchiamo c tale che f(c)=4:
+
+c^2 + 1 = 4
+c^2 = 3
+c = sqrt(3).
+
+Nell'intervallo [0,3] il punto accettabile e' c=sqrt(3).`
+          }
+        ]
+      },
+      {
+        id: "2015-q-integrazione-parti",
+        year: 2015,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sull'integrazione per parti",
+        title: "Integrale per parti",
+        topics: ["integrali", "integrazione per parti"],
+        text: `Calcola
+
+integrale da 0 a 1 di x e^x dx.`,
+        steps: [
+          {
+            title: "1. Scegliere le funzioni",
+            explanation: `Usiamo la formula:
+
+integrale u v' dx = u v - integrale u' v dx.
+
+Scegliamo u=x e v'=e^x. Allora u'=1 e v=e^x.`
+          },
+          {
+            title: "2. Applicare la formula",
+            explanation: `Si ottiene:
+
+integrale x e^x dx = x e^x - integrale e^x dx
+= x e^x - e^x
+= e^x(x-1).`
+          },
+          {
+            title: "3. Valutare agli estremi",
+            explanation: `Calcoliamo:
+
+[e^x(x-1)] da 0 a 1
+= e(1-1) - e^0(0-1)
+= 0 - (-1)
+= 1.`
+          }
+        ]
+      },
+      {
+        id: "2016-q-sostituzione",
+        year: 2016,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sull'integrazione per sostituzione",
+        title: "Integrale per sostituzione",
+        topics: ["integrali", "sostituzione", "funzioni composte"],
+        text: `Calcola
+
+integrale da 0 a 1 di 2x/(1+x^2) dx.`,
+        steps: [
+          {
+            title: "1. Riconoscere la funzione composta",
+            explanation: `Al denominatore compare 1+x^2, la cui derivata e' 2x. Questo suggerisce la sostituzione:
+
+u = 1 + x^2
+du = 2x dx.`
+          },
+          {
+            title: "2. Cambiare gli estremi",
+            explanation: `Quando x=0, u=1.
+Quando x=1, u=2.
+
+L'integrale diventa:
+
+integrale da 1 a 2 di 1/u du.`
+          },
+          {
+            title: "3. Calcolare",
+            explanation: `Una primitiva di 1/u e' ln(u). Quindi:
+
+[ln u] da 1 a 2 = ln 2 - ln 1 = ln 2.`
+          }
+        ]
+      },
+      {
+        id: "2016-q-area-due-curve",
+        year: 2016,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sulle aree tra curve",
+        title: "Area tra retta e parabola",
+        topics: ["integrali", "aree tra curve"],
+        text: `Calcola l'area della regione delimitata dai grafici
+
+y = x
+y = x^2.`,
+        steps: [
+          {
+            title: "1. Trovare le intersezioni",
+            explanation: `Risolviamo:
+
+x = x^2
+x^2 - x = 0
+x(x-1)=0.
+
+Le intersezioni hanno ascisse x=0 e x=1.`
+          },
+          {
+            title: "2. Stabilire quale curva sta sopra",
+            explanation: `Nell'intervallo [0,1], ad esempio per x=1/2:
+
+x = 1/2
+x^2 = 1/4.
+
+Quindi la retta y=x sta sopra la parabola y=x^2.`
+          },
+          {
+            title: "3. Impostare l'integrale",
+            explanation: `L'area e':
+
+A = integrale da 0 a 1 di (x - x^2) dx.`
+          },
+          {
+            title: "4. Calcolare",
+            explanation: `Una primitiva e':
+
+x^2/2 - x^3/3.
+
+Quindi:
+
+A = [x^2/2 - x^3/3] da 0 a 1
+= 1/2 - 1/3
+= 1/6.`
+          }
+        ]
+      },
+      {
+        id: "2017-p-funzione-integrale",
+        year: 2017,
+        kind: "Problema",
+        source: "Seconda prova dal 2015 in poi, problema riformulato su funzione integrale",
+        title: "Funzione integrale e monotonia",
+        topics: ["integrali", "funzione integrale", "derivate"],
+        text: `Sia
+
+F(x) = integrale da 0 a x di (t^2 - 1) dt.
+
+1. Trova l'espressione esplicita di F(x).
+2. Determina gli intervalli in cui F cresce e decresce.
+3. Trova eventuali punti di massimo o minimo relativo.`,
+        steps: [
+          {
+            title: "1. Calcolare F(x)",
+            explanation: `Una primitiva di t^2-1 e':
+
+t^3/3 - t.
+
+Quindi:
+
+F(x) = [t^3/3 - t] da 0 a x
+= x^3/3 - x.`
+          },
+          {
+            title: "2. Derivare",
+            explanation: `Per il teorema fondamentale del calcolo:
+
+F'(x) = x^2 - 1.
+
+Lo stesso risultato si ottiene derivando x^3/3 - x.`
+          },
+          {
+            title: "3. Studiare il segno della derivata",
+            explanation: `Risolviamo:
+
+x^2 - 1 = 0
+x = -1 oppure x = 1.
+
+La derivata e' positiva per x<-1 e x>1, negativa per -1<x<1.`
+          },
+          {
+            title: "4. Concludere sugli estremi",
+            explanation: `F cresce in (-infinito,-1), decresce in (-1,1), cresce in (1,+infinito).
+
+In x=-1 la derivata passa da positiva a negativa: massimo relativo.
+In x=1 la derivata passa da negativa a positiva: minimo relativo.`
+          }
+        ]
+      },
+      {
+        id: "2017-p-volume-conoide",
+        year: 2017,
+        kind: "Problema",
+        source: "Seconda prova dal 2015 in poi, problema riformulato sui volumi di rotazione",
+        title: "Volume di rotazione da una radice",
+        topics: ["integrali", "volumi di rotazione"],
+        text: `La regione compresa tra il grafico di
+
+y = sqrt(x),
+
+l'asse x e la retta x=4 viene ruotata attorno all'asse x.
+
+Calcola il volume del solido ottenuto.`,
+        steps: [
+          {
+            title: "1. Identificare il raggio",
+            explanation: `Ruotando attorno all'asse x, il raggio del disco in ascissa x e':
+
+R(x)=sqrt(x).`
+          },
+          {
+            title: "2. Applicare il metodo dei dischi",
+            explanation: `Il volume e':
+
+V = pi * integrale da 0 a 4 di [R(x)]^2 dx.
+
+Poiche' [sqrt(x)]^2 = x:
+
+V = pi * integrale da 0 a 4 di x dx.`
+          },
+          {
+            title: "3. Calcolare",
+            explanation: `Una primitiva di x e' x^2/2. Quindi:
+
+V = pi * [x^2/2] da 0 a 4
+= pi * 16/2
+= 8pi.`
+          }
+        ]
+      },
+      {
+        id: "2018-q-teorema-zeri-unicita",
+        year: 2018,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sul teorema degli zeri",
+        title: "Esistenza e unicita' di uno zero",
+        topics: ["funzioni continue", "teorema degli zeri", "derivate"],
+        text: `Dimostra che l'equazione
+
+x^3 + x - 1 = 0
+
+ammette una e una sola soluzione nell'intervallo (0,1).`,
+        steps: [
+          {
+            title: "1. Definire la funzione",
+            explanation: `Poniamo:
+
+f(x)=x^3+x-1.
+
+E' un polinomio, quindi e' continua in [0,1].`
+          },
+          {
+            title: "2. Applicare il teorema degli zeri",
+            explanation: `Calcoliamo:
+
+f(0) = -1
+f(1) = 1.
+
+I valori hanno segno opposto, quindi per il teorema degli zeri esiste almeno una soluzione in (0,1).`
+          },
+          {
+            title: "3. Dimostrare l'unicita'",
+            explanation: `La derivata e':
+
+f'(x)=3x^2+1.
+
+Essa e' sempre positiva per ogni x reale. Quindi f e' strettamente crescente e non puo' tagliare l'asse x piu' di una volta.`
+          },
+          {
+            title: "4. Conclusione",
+            explanation: `Esiste almeno uno zero per continuita' e cambio di segno. Lo zero e' unico perche' la funzione e' strettamente crescente.`
+          }
+        ]
+      },
+      {
+        id: "2018-q-rolle-polinomio",
+        year: 2018,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sul teorema di Rolle",
+        title: "Teorema di Rolle su un polinomio",
+        topics: ["funzioni derivabili", "Rolle"],
+        text: `Verifica le ipotesi del teorema di Rolle per
+
+f(x) = x^2 - 4x + 3
+
+nell'intervallo [1,3] e determina il punto garantito dal teorema.`,
+        steps: [
+          {
+            title: "1. Verificare continuita' e derivabilita'",
+            explanation: `f e' un polinomio, quindi e' continua in [1,3] e derivabile in (1,3).`
+          },
+          {
+            title: "2. Verificare l'uguaglianza agli estremi",
+            explanation: `Calcoliamo:
+
+f(1)=1-4+3=0
+f(3)=9-12+3=0.
+
+Gli estremi hanno lo stesso valore.`
+          },
+          {
+            title: "3. Cercare il punto c",
+            explanation: `La derivata e':
+
+f'(x)=2x-4.
+
+La tesi di Rolle richiede f'(c)=0:
+
+2c-4=0
+c=2.`
+          },
+          {
+            title: "4. Interpretazione",
+            explanation: `Il punto c=2 appartiene a (1,3). In quel punto la tangente al grafico e' orizzontale.`
+          }
+        ]
+      },
+      {
+        id: "2018-q-weierstrass-ipotesi",
+        year: 2018,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sul teorema di Weierstrass",
+        title: "Perche' servono le ipotesi di Weierstrass",
+        topics: ["continuita'", "Weierstrass", "controesempi"],
+        text: `Spiega perche' la funzione
+
+f(x) = x
+
+nell'intervallo aperto (0,1) non contraddice il teorema di Weierstrass, anche se non assume massimo e minimo assoluti.`,
+        steps: [
+          {
+            title: "1. Ricordare il teorema",
+            explanation: `Il teorema di Weierstrass afferma che una funzione continua su un intervallo chiuso e limitato [a,b] assume massimo e minimo assoluti.`
+          },
+          {
+            title: "2. Osservare il dominio",
+            explanation: `L'intervallo (0,1) e' limitato, ma non e' chiuso. Gli estremi 0 e 1 non appartengono al dominio.`
+          },
+          {
+            title: "3. Analizzare massimo e minimo",
+            explanation: `La funzione f(x)=x si avvicina a 0 ma non vale mai 0, e si avvicina a 1 ma non vale mai 1.
+
+Quindi non assume ne' minimo assoluto ne' massimo assoluto.`
+          },
+          {
+            title: "4. Conclusione",
+            explanation: `Non c'e' contraddizione: manca l'ipotesi di intervallo chiuso. Il controesempio mostra proprio che l'ipotesi e' essenziale.`
+          }
+        ]
+      },
+      {
+        id: "2019-p-concavita-flessi",
+        year: 2019,
+        kind: "Problema",
+        source: "Seconda prova dal 2015 in poi, problema riformulato su derivata seconda e flessi",
+        title: "Concavita' e flessi di una funzione polinomiale",
+        topics: ["derivata seconda", "concavita'", "flessi"],
+        text: `Studia la concavita' della funzione
+
+f(x) = x^4 - 4x^2
+
+e determina eventuali punti di flesso.`,
+        steps: [
+          {
+            title: "1. Calcolare le derivate",
+            explanation: `La derivata prima e':
+
+f'(x)=4x^3-8x.
+
+La derivata seconda e':
+
+f''(x)=12x^2-8.`
+          },
+          {
+            title: "2. Trovare i candidati flessi",
+            explanation: `Poniamo f''(x)=0:
+
+12x^2 - 8 = 0
+12x^2 = 8
+x^2 = 2/3
+x = +/- sqrt(2/3).`
+          },
+          {
+            title: "3. Studiare il segno di f''",
+            explanation: `f''(x)=12x^2-8 e' positiva quando x^2>2/3 e negativa quando x^2<2/3.
+
+Quindi la concavita' cambia in entrambi i punti trovati.`
+          },
+          {
+            title: "4. Concludere",
+            explanation: `La funzione e' concava verso l'alto per x<-sqrt(2/3) e per x>sqrt(2/3), concava verso il basso tra i due valori.
+
+I punti di flesso hanno ascissa:
+
+x = -sqrt(2/3), x = sqrt(2/3).`
+          }
+        ]
+      },
+      {
+        id: "2019-q-piano-tre-punti",
+        year: 2019,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato su piani nello spazio",
+        title: "Piano passante per tre punti",
+        topics: ["geometria analitica dello spazio", "piani"],
+        text: `Determina l'equazione del piano passante per i punti
+
+A(1,0,0), B(0,1,0), C(0,0,1).`,
+        steps: [
+          {
+            title: "1. Usare la forma generale",
+            explanation: `Un piano ha equazione:
+
+ax + by + cz + d = 0.
+
+Imponiamo il passaggio per i tre punti.`
+          },
+          {
+            title: "2. Sostituire i punti",
+            explanation: `Con A(1,0,0):
+
+a + d = 0.
+
+Con B(0,1,0):
+
+b + d = 0.
+
+Con C(0,0,1):
+
+c + d = 0.`
+          },
+          {
+            title: "3. Scegliere una soluzione semplice",
+            explanation: `Dalle relazioni si ha a=b=c=-d. Scegliamo a=b=c=1 e d=-1.
+
+Il piano e':
+
+x + y + z - 1 = 0.`
+          },
+          {
+            title: "4. Verifica",
+            explanation: `I tre punti soddisfano l'equazione:
+
+A: 1+0+0-1=0
+B: 0+1+0-1=0
+C: 0+0+1-1=0.`
+          }
+        ]
+      },
+      {
+        id: "2020-q-distanza-punto-piano",
+        year: 2020,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sulle distanze nello spazio",
+        title: "Distanza punto-piano",
+        topics: ["geometria analitica dello spazio", "distanza punto-piano"],
+        text: `Calcola la distanza del punto
+
+P(1,2,3)
+
+dal piano
+
+2x - y + 2z - 5 = 0.`,
+        steps: [
+          {
+            title: "1. Scrivere la formula",
+            explanation: `La distanza di P(x0,y0,z0) dal piano ax+by+cz+d=0 e':
+
+|a x0 + b y0 + c z0 + d| / sqrt(a^2+b^2+c^2).`
+          },
+          {
+            title: "2. Sostituire i dati",
+            explanation: `Qui a=2, b=-1, c=2, d=-5 e P(1,2,3).
+
+Numeratore:
+
+|2*1 - 1*2 + 2*3 - 5| = |2 - 2 + 6 - 5| = 1.`
+          },
+          {
+            title: "3. Calcolare il denominatore",
+            explanation: `Denominatore:
+
+sqrt(2^2 + (-1)^2 + 2^2) = sqrt(4+1+4) = 3.`
+          },
+          {
+            title: "4. Risultato",
+            explanation: `La distanza e':
+
+d = 1/3.`
+          }
+        ]
+      },
+      {
+        id: "2020-p-retta-piano-intersezione",
+        year: 2020,
+        kind: "Problema",
+        source: "Seconda prova dal 2015 in poi, problema riformulato su rette e piani nello spazio",
+        title: "Intersezione tra retta e piano",
+        topics: ["geometria analitica dello spazio", "rette", "piani"],
+        text: `Sono dati la retta
+
+x = 1 + t
+y = 2 - t
+z = t
+
+e il piano
+
+x + y + z = 5.
+
+Determina il punto di intersezione e verifica che la retta non e' parallela al piano.`,
+        steps: [
+          {
+            title: "1. Sostituire la retta nel piano",
+            explanation: `Inseriamo le coordinate parametriche nell'equazione del piano:
+
+(1+t) + (2-t) + t = 5.`
+          },
+          {
+            title: "2. Risolvere per t",
+            explanation: `Semplificando:
+
+3 + t = 5
+t = 2.`
+          },
+          {
+            title: "3. Trovare il punto",
+            explanation: `Per t=2:
+
+x = 1+2 = 3
+y = 2-2 = 0
+z = 2.
+
+Il punto di intersezione e' I(3,0,2).`
+          },
+          {
+            title: "4. Verificare il parallelismo",
+            explanation: `Il vettore direzione della retta e' v=(1,-1,1). Il normale del piano e' n=(1,1,1).
+
+Il prodotto scalare e':
+
+v . n = 1 - 1 + 1 = 1.
+
+Non e' zero, quindi la retta non e' parallela al piano.`
+          }
+        ]
+      },
+      {
+        id: "2021-q-prodotto-scalare-angolo",
+        year: 2021,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato su vettori e prodotto scalare",
+        title: "Angolo tra due vettori",
+        topics: ["geometria analitica dello spazio", "vettori", "prodotto scalare"],
+        text: `Dati i vettori
+
+u = (1,2,2)
+v = (2,-1,0),
+
+calcola il loro prodotto scalare e l'angolo tra essi.`,
+        steps: [
+          {
+            title: "1. Calcolare il prodotto scalare",
+            explanation: `u . v = 1*2 + 2*(-1) + 2*0 = 2 - 2 + 0 = 0.`
+          },
+          {
+            title: "2. Interpretare il risultato",
+            explanation: `Se il prodotto scalare e' zero e i vettori non sono nulli, i vettori sono perpendicolari.`
+          },
+          {
+            title: "3. Concludere sull'angolo",
+            explanation: `L'angolo tra u e v e':
+
+90 gradi.`
+          }
+        ]
+      },
+      {
+        id: "2021-p-sfera-piano-sezione",
+        year: 2021,
+        kind: "Problema",
+        source: "Seconda prova dal 2015 in poi, problema riformulato su sfere e piani",
+        title: "Sfera tagliata da un piano",
+        topics: ["geometria analitica dello spazio", "sfera", "distanza punto-piano"],
+        text: `Considera la sfera di centro C(0,0,0) e raggio 5 e il piano
+
+z = 3.
+
+1. Determina la distanza del centro dal piano.
+2. Stabilisci se il piano e' secante, tangente o esterno alla sfera.
+3. Calcola il raggio della circonferenza sezione.`,
+        steps: [
+          {
+            title: "1. Distanza del centro dal piano",
+            explanation: `Il piano z=3 si puo' scrivere:
+
+z - 3 = 0.
+
+La distanza del centro C(0,0,0) dal piano e':
+
+|0-3| = 3.`
+          },
+          {
+            title: "2. Confrontare con il raggio",
+            explanation: `Il raggio della sfera e' 5. Poiche' la distanza 3 e' minore di 5, il piano e' secante.`
+          },
+          {
+            title: "3. Usare Pitagora",
+            explanation: `Il raggio rho della circonferenza sezione soddisfa:
+
+rho^2 + 3^2 = 5^2.
+
+Quindi:
+
+rho^2 = 25 - 9 = 16
+rho = 4.`
+          }
+        ]
+      },
+      {
+        id: "2022-q-binomiale-almeno-uno",
+        year: 2022,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sulla distribuzione binomiale",
+        title: "Probabilita' di almeno un successo",
+        topics: ["probabilita", "binomiale"],
+        text: `Un evento ha probabilita' p=0.2 di verificarsi in una singola prova. Si ripete l'esperimento 5 volte in modo indipendente.
+
+Calcola la probabilita' che l'evento si verifichi almeno una volta e il valore atteso del numero di successi.`,
+        steps: [
+          {
+            title: "1. Definire la variabile",
+            explanation: `Sia X il numero di successi in 5 prove. Allora:
+
+X ~ B(5, 0.2).`
+          },
+          {
+            title: "2. Usare il complementare",
+            explanation: `La probabilita' di almeno un successo e':
+
+P(X>=1) = 1 - P(X=0).`
+          },
+          {
+            title: "3. Calcolare P(X=0)",
+            explanation: `P(X=0) = (0.8)^5 = 0.32768.
+
+Quindi:
+
+P(X>=1) = 1 - 0.32768 = 0.67232.`
+          },
+          {
+            title: "4. Valore atteso",
+            explanation: `Per una binomiale:
+
+E(X)=np.
+
+Quindi:
+
+E(X)=5*0.2=1.`
+          }
+        ]
+      },
+      {
+        id: "2022-q-uniforme-continua",
+        year: 2022,
+        kind: "Quesito",
+        source: "Seconda prova dal 2015 in poi, quesito riformulato sulla distribuzione uniforme continua",
+        title: "Distribuzione uniforme continua",
+        topics: ["probabilita", "uniforme continua"],
+        text: `La variabile aleatoria X e' uniforme nell'intervallo [2,8].
+
+Calcola P(3 <= X <= 5) e interpreta il risultato geometricamente.`,
+        steps: [
+          {
+            title: "1. Riconoscere il modello",
+            explanation: `Per una distribuzione uniforme continua su [a,b], la probabilita' di un sottointervallo dipende solo dalla sua lunghezza.`
+          },
+          {
+            title: "2. Applicare la formula",
+            explanation: `Qui l'intervallo totale ha lunghezza:
+
+8 - 2 = 6.
+
+Il sottointervallo [3,5] ha lunghezza:
+
+5 - 3 = 2.`
+          },
+          {
+            title: "3. Calcolare la probabilita'",
+            explanation: `Quindi:
+
+P(3 <= X <= 5) = 2/6 = 1/3.`
+          },
+          {
+            title: "4. Interpretazione",
+            explanation: `Geometricamente la probabilita' e' il rapporto tra la lunghezza favorevole e la lunghezza totale dell'intervallo.`
+          }
+        ]
+      },
+      {
+        id: "2023-p-binomiale-soglia",
+        year: 2023,
+        kind: "Problema",
+        source: "Seconda prova dal 2015 in poi, problema riformulato sulla distribuzione binomiale",
+        title: "Superare una soglia in una binomiale",
+        topics: ["probabilita", "binomiale", "valore atteso"],
+        text: `Una macchina produce pezzi difettosi con probabilita' 0.1, indipendentemente da un pezzo all'altro. Si controllano 6 pezzi.
+
+Sia X il numero di pezzi difettosi.
+
+1. Scrivi la distribuzione di X.
+2. Calcola P(X=0).
+3. Calcola P(X<=1).
+4. Calcola il valore atteso di X.`,
+        steps: [
+          {
+            title: "1. Distribuzione",
+            explanation: `X conta i difetti in 6 prove indipendenti, con probabilita' di difetto p=0.1.
+
+Quindi:
+
+X ~ B(6, 0.1).`
+          },
+          {
+            title: "2. Probabilita' di zero difetti",
+            explanation: `P(X=0) = C(6,0)(0.1)^0(0.9)^6 = 0.9^6.
+
+0.9^6 = 0.531441.`
+          },
+          {
+            title: "3. Probabilita' di al massimo un difetto",
+            explanation: `P(X<=1)=P(X=0)+P(X=1).
+
+P(X=1)=C(6,1)(0.1)(0.9)^5 = 6*0.1*0.59049 = 0.354294.
+
+Quindi:
+
+P(X<=1)=0.531441+0.354294=0.885735.`
+          },
+          {
+            title: "4. Valore atteso",
+            explanation: `E(X)=np=6*0.1=0.6.
+
+In media ci si aspetta 0.6 pezzi difettosi ogni 6 controllati.`
+          }
+        ]
+      },
+      {
+        id: "2023-p-integrale-razionale-fratta",
+        year: 2023,
+        kind: "Problema",
+        source: "Seconda prova dal 2015 in poi, problema riformulato su semplici funzioni razionali fratte",
+        title: "Integrale di una funzione razionale fratta",
+        topics: ["integrali", "funzioni razionali fratte"],
+        text: `Calcola
+
+integrale da 0 a 1 di 1/(x+1) dx
+
+e interpreta il risultato come area sotto il grafico.`,
+        steps: [
+          {
+            title: "1. Osservare il segno",
+            explanation: `Nell'intervallo [0,1] la funzione 1/(x+1) e' positiva. Quindi l'integrale coincide con l'area sotto il grafico.`
+          },
+          {
+            title: "2. Calcolare una primitiva",
+            explanation: `Una primitiva di 1/(x+1) e':
+
+ln|x+1|.
+
+Su [0,1], x+1 e' positivo, quindi possiamo scrivere ln(x+1).`
+          },
+          {
+            title: "3. Applicare Newton-Leibniz",
+            explanation: `integrale da 0 a 1 di 1/(x+1) dx =
+
+[ln(x+1)] da 0 a 1
+= ln 2 - ln 1
+= ln 2.`
+          },
+          {
+            title: "4. Conclusione",
+            explanation: `L'area sotto il grafico tra 0 e 1 vale ln 2.`
+          }
+        ]
+      }
+    );
+
+    const state = {
+      currentTopicId: theoryTopics[0].id,
+      currentExercise: null,
+      currentStepIndex: -1
+    };
+
+    const byId = (id) => document.getElementById(id);
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function prettyMath(text) {
+      let value = String(text);
+      const replacements = [
+        [/->/g, "→"],
+        [/-&gt;/g, "→"],
+        [/&lt;=/g, "≤"],
+        [/&gt;=/g, "≥"],
+        [/!=/g, "≠"],
+        [/\+\/-/g, "±"],
+        [/\bpi\b/g, "π"],
+        [/\binfinito\b/g, "∞"],
+        [/\+∞/g, "+∞"],
+        [/-∞/g, "-∞"],
+        [/sqrt\(([^)]+)\)/g, "√($1)"],
+        [/sqrt\((\d+)\)/g, "√$1"],
+        [/\^0/g, "⁰"],
+        [/\^1/g, "¹"],
+        [/\^2/g, "²"],
+        [/\^3/g, "³"],
+        [/\^4/g, "⁴"],
+        [/\^5/g, "⁵"],
+        [/\^6/g, "⁶"],
+        [/\^\(-1\)/g, "⁻¹"],
+        [/\^\(-2\)/g, "⁻²"],
+        [/\*\*/g, "^"],
+        [/\*/g, "·"],
+        [/ per x /g, " per x "],
+        [/C\((\d+),(\d+)\)/g, "C($1,$2)"],
+        [/P\(([^)]+)\)/g, "P($1)"],
+        [/E\(([^)]+)\)/g, "E($1)"]
+      ];
+
+      replacements.forEach(([pattern, replacement]) => {
+        value = value.replace(pattern, replacement);
+      });
+
+      value = value.replace(
+        /integrale da ([^\n]+?) a ([^\n]+?) di ([^\n]+?) d([a-z])/g,
+        (_match, start, end, expr, variable) => `∫_${start.trim()}^${end.trim()} ${expr.trim()} d${variable}`
+      );
+      value = value.replace(
+        /integrale da ([^\n]+?) a ([^\n]+?) di ([^\n]+?) dx/g,
+        (_match, start, end, expr) => `∫_${start.trim()}^${end.trim()} ${expr.trim()} dx`
+      );
+      value = value.replace(
+        /integrale da ([^=\n]+?) a ([^=\n]+?) =/g,
+        (_match, start, end) => `∫_${start.trim()}^${end.trim()} =`
+      );
+      value = value.replace(
+        /integrale da ([^.\n]+?) a ([^.\n]+?)([.,])/g,
+        (_match, start, end, punctuation) => `∫_${start.trim()}^${end.trim()}${punctuation}`
+      );
+      value = value.replace(
+        /integrale di ([^\n]+?) dx/g,
+        (_match, expr) => `∫ ${expr.trim()} dx`
+      );
+      value = value.replace(
+        /integrale ([^\n]+?) dx/g,
+        (_match, expr) => `∫ ${expr.trim()} dx`
+      );
+      value = value.replace(
+        /lim\[([a-zA-Z])\s*→\s*([^\]]+)\]/g,
+        (_match, variable, target) => `lim_${variable}→${target}`
+      );
+      value = value.replace(
+        /lim\[([a-zA-Z])\s*-&gt;\s*([^\]]+)\]/g,
+        (_match, variable, target) => `lim_${variable}→${target}`
+      );
+      value = value.replace(/lim_([a-zA-Z])→([^ \n]+)/g, "lim<sub>$1→$2</sub>");
+      value = value.replace(/\^⁻¹/g, "⁻¹");
+      value = value.replace(/\^⁻²/g, "⁻²");
+      value = value.replace(/\^\(([^)]+)\)/g, "<sup>$1</sup>");
+      value = value.replace(/\^([A-Za-z0-9+\-]+)/g, "<sup>$1</sup>");
+      value = value.replace(/([A-Za-z])_([A-Za-z0-9]+)/g, "$1<sub>$2</sub>");
+      value = value.replace(/∫_([^ <]+)<sup>([^<]+)<\/sup>/g, "∫<sub>$1</sub><sup>$2</sup>");
+      value = value.replace(/∫_([^ ^]+)\^([^ ]+)/g, "∫<sub>$1</sub><sup>$2</sup>");
+      value = value.replace(/\bda ([\-\d]+) a ([\-\d]+)\b/g, "da $1 a $2");
+      return value;
+    }
+
+    function isFormulaLine(line) {
+      const trimmed = line.trim();
+      if (!trimmed) return false;
+      return /[=∫√π≤≥→∞]|f\(|F\(|P\(|E\(|V\s*=|A\s*=|d\(|X\s*~|x\s*=|y\s*=|z\s*=|lim_|C\(\d/.test(trimmed);
+    }
+
+    function renderRichText(text) {
+      return String(text)
+        .split("\n")
+        .map((line) => {
+          const trimmed = line.trim();
+          if (!trimmed) return "";
+          const formatted = prettyMath(escapeHtml(line));
+          if (/^(APPROFONDIMENTO|SCHEMA|ESEMPIO GUIDATO|TECNICHE DI CALCOLO|ERRORI TIPICI DA EVITARE|PUNTI E VETTORI|RETTE|PIANI|SFERA|DISTANZA PUNTO-PIANO|INTERSEZIONE RETTA-PIANO|CONTINUITA'|TEOREMA|WEIERSTRASS|VALORI INTERMEDI|DERIVABILITA'|ROLLE|LAGRANGE|CONCAVITA'|VARIABILE ALEATORIA|VALORE ATTESO|DISTRIBUZIONE BINOMIALE|ALMENO UNO|UNIFORME CONTINUA)/.test(trimmed)) {
+            return `<span class="section-label">${formatted}</span>`;
+          }
+          if (/^[-0-9]\.|^- /.test(trimmed)) {
+            return `<span class="scheme-line">${formatted}</span>`;
+          }
+          if (isFormulaLine(formatted)) {
+            return `<span class="formula">${formatted}</span>`;
+          }
+          return `${formatted}<br>`;
+        })
+        .join("");
+    }
+
+    function methodNoteFor(exercise) {
+      const joined = `${exercise.title} ${exercise.topics.join(" ")}`.toLowerCase();
+      if (joined.includes("geometria") || joined.includes("sfera") || joined.includes("piano") || joined.includes("retta") || joined.includes("vettor")) {
+        return methodNotes.geometria;
+      }
+      if (joined.includes("probabil") || joined.includes("binomiale") || joined.includes("uniforme")) {
+        return methodNotes.probabilita;
+      }
+      if (joined.includes("teore") || joined.includes("rolle") || joined.includes("lagrange") || joined.includes("weierstrass") || joined.includes("zeri") || joined.includes("derivat") || joined.includes("concavit")) {
+        return methodNotes.teoremi;
+      }
+      return methodNotes.integrali;
+    }
+
+    function switchView(viewName) {
+      const isTheory = viewName === "theory";
+      byId("view-theory").classList.toggle("active", isTheory);
+      byId("view-practice").classList.toggle("active", !isTheory);
+      byId("tab-theory").setAttribute("aria-selected", String(isTheory));
+      byId("tab-practice").setAttribute("aria-selected", String(!isTheory));
+    }
+
+    function renderTopicMenu() {
+      const menu = byId("topic-menu");
+      menu.innerHTML = "";
+      theoryTopics.forEach((topic) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "topic-button";
+        button.textContent = topic.title;
+        button.dataset.topicId = topic.id;
+        button.addEventListener("click", () => selectTopic(topic.id));
+        menu.appendChild(button);
+      });
+    }
+
+    function selectTopic(topicId) {
+      state.currentTopicId = topicId;
+      const topic = theoryTopics.find((item) => item.id === topicId);
+      byId("theory-title").textContent = topic.title;
+      byId("theory-summary").textContent = topic.summary;
+      byId("theory-body").innerHTML = renderRichText(`${fromZeroGuide[topic.id] || ""}\n\n${topic.body}\n\n${theoryDeepDive[topic.id] || ""}`);
+      document.querySelectorAll(".topic-button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.topicId === topicId);
+      });
+    }
+
+    function drawExercise() {
+      const filter = byId("kind-filter").value;
+      const candidates = filter === "Qualsiasi"
+        ? exercises
+        : exercises.filter((exercise) => exercise.kind === filter);
+
+      const index = Math.floor(Math.random() * candidates.length);
+      state.currentExercise = candidates[index];
+      state.currentStepIndex = -1;
+      renderExercise();
+      resetSolution();
+    }
+
+    function renderExercise() {
+      const exercise = state.currentExercise;
+      byId("exercise-title").textContent = exercise.title;
+      byId("exercise-source").textContent = exercise.source;
+      byId("exercise-text").innerHTML = renderRichText(`${exercise.text}\n\n${methodNoteFor(exercise)}`);
+
+      const meta = byId("exercise-meta");
+      meta.innerHTML = "";
+      [
+        { text: exercise.kind, strong: true },
+        { text: String(exercise.year), strong: false },
+        { text: exercise.topics.join(", "), strong: false }
+      ].forEach((item) => {
+        const chip = document.createElement("span");
+        chip.className = item.strong ? "chip strong" : "chip";
+        chip.textContent = item.text;
+        meta.appendChild(chip);
+      });
+    }
+
+    function resetSolution() {
+      byId("solution-progress").textContent = "Soluzione nascosta";
+      const solution = byId("solution-text");
+      solution.className = "content-text empty-solution";
+      solution.textContent = 'Prova prima a impostare il ragionamento. Poi usa "Mostra spiegazione" per procedere un passaggio alla volta.';
+      byId("next-step").disabled = true;
+    }
+
+    function showFirstStep() {
+      if (!state.currentExercise) return;
+      state.currentStepIndex = 0;
+      renderVisibleSteps();
+    }
+
+    function showNextStep() {
+      if (!state.currentExercise) return;
+      if (state.currentStepIndex < state.currentExercise.steps.length - 1) {
+        state.currentStepIndex += 1;
+        renderVisibleSteps();
+      }
+    }
+
+    function showFullSolution() {
+      if (!state.currentExercise) return;
+      state.currentStepIndex = state.currentExercise.steps.length - 1;
+      renderVisibleSteps();
+    }
+
+    function renderVisibleSteps() {
+      const exercise = state.currentExercise;
+      const visibleSteps = exercise.steps.slice(0, state.currentStepIndex + 1);
+      const solution = byId("solution-text");
+      solution.className = "content-text";
+      solution.innerHTML = "";
+
+      visibleSteps.forEach((step) => {
+        const block = document.createElement("section");
+        block.className = "step-block";
+        const title = document.createElement("h4");
+        title.textContent = step.title;
+        const text = document.createElement("div");
+        text.innerHTML = renderRichText(step.explanation);
+        text.className = "content-text";
+        block.appendChild(title);
+        block.appendChild(text);
+        solution.appendChild(block);
+      });
+
+      if (state.currentStepIndex === exercise.steps.length - 1) {
+        const checkBlock = document.createElement("section");
+        checkBlock.className = "step-block";
+        const checkTitle = document.createElement("h4");
+        checkTitle.textContent = "Controllo finale da fare in prova";
+        const checkText = document.createElement("div");
+        checkText.className = "content-text";
+        checkText.innerHTML = renderRichText(methodNoteFor(exercise));
+        checkBlock.appendChild(checkTitle);
+        checkBlock.appendChild(checkText);
+        solution.appendChild(checkBlock);
+      }
+
+      const total = exercise.steps.length;
+      const shown = state.currentStepIndex + 1;
+      byId("solution-progress").textContent = `Passaggio ${shown} di ${total}`;
+      byId("next-step").disabled = state.currentStepIndex >= total - 1;
+    }
+
+    byId("tab-theory").addEventListener("click", () => switchView("theory"));
+    byId("tab-practice").addEventListener("click", () => switchView("practice"));
+    byId("draw-exercise").addEventListener("click", drawExercise);
+    byId("show-explanation").addEventListener("click", showFirstStep);
+    byId("next-step").addEventListener("click", showNextStep);
+    byId("full-solution").addEventListener("click", showFullSolution);
+
+    renderTopicMenu();
+    selectTopic(state.currentTopicId);
+    drawExercise();
+  </script>
+</body>
+</html>
